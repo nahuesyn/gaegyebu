@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 가계부</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 20px 24px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* 요약 카드 */
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .card .label {
+      font-size: 0.72rem;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .card .amount {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .card.balance .amount { color: #2563eb; }
+    .card.income  .amount { color: #16a34a; }
+    .card.expense .amount { color: #dc2626; }
+
+    /* 입력 폼 */
+    .form-box {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .form-box h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #555;
+    }
+
+    .type-toggle {
+      display: flex;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .type-toggle button {
+      flex: 1;
+      padding: 9px 0;
+      border: none;
+      background: white;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+      color: #aaa;
+    }
+
+    .type-toggle button.active-income  { background: #dcfce7; color: #16a34a; }
+    .type-toggle button.active-expense { background: #fee2e2; color: #dc2626; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-row.single { grid-template-columns: 1fr; }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s;
+    }
+
+    input:focus, select:focus { border-color: #2563eb; }
+
+    .btn-add {
+      width: 100%;
+      padding: 11px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.15s;
+    }
+
+    .btn-add:hover { background: #1d4ed8; }
+
+    /* 거래 목록 */
+    .list-box {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .list-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .list-header select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .empty {
+      text-align: center;
+      color: #bbb;
+      font-size: 0.9rem;
+      padding: 30px 0;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .tx-item:last-child { border-bottom: none; }
+
+    .tx-left { display: flex; align-items: center; gap: 12px; }
+
+    .tx-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .tx-icon.income  { background: #dcfce7; }
+    .tx-icon.expense { background: #fee2e2; }
+
+    .tx-info .tx-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .tx-info .tx-date {
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    .tx-right { display: flex; align-items: center; gap: 10px; }
+
+    .tx-amount {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .tx-amount.income  { color: #16a34a; }
+    .tx-amount.expense { color: #dc2626; }
+
+    .btn-del {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #ccc;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 2px 4px;
+      transition: color 0.15s;
+    }
+
+    .btn-del:hover { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+<header>💰 나의 가계부</header>
+
+<div class="container">
+
+  <!-- 요약 -->
+  <div class="summary">
+    <div class="card balance">
+      <div class="label">잔액</div>
+      <div class="amount" id="balance">₩0</div>
+    </div>
+    <div class="card income">
+      <div class="label">총 수입</div>
+      <div class="amount" id="totalIncome">₩0</div>
+    </div>
+    <div class="card expense">
+      <div class="label">총 지출</div>
+      <div class="amount" id="totalExpense">₩0</div>
+    </div>
+  </div>
+
+  <!-- 입력 폼 -->
+  <div class="form-box">
+    <h2>내역 추가</h2>
+
+    <div class="type-toggle">
+      <button id="btnIncome"  onclick="setType('income')" >수입</button>
+      <button id="btnExpense" onclick="setType('expense')">지출</button>
+    </div>
+
+    <div class="form-row">
+      <input type="date"   id="inputDate"   />
+      <select id="inputCategory">
+        <option value="">카테고리</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <input type="number" id="inputAmount" placeholder="금액 (원)" min="0" />
+      <input type="text"   id="inputMemo"   placeholder="메모 (선택)" />
+    </div>
+
+    <button class="btn-add" onclick="addTransaction()">+ 추가</button>
+  </div>
+
+  <!-- 거래 목록 -->
+  <div class="list-box">
+    <div class="list-header">
+      <h2>거래 내역</h2>
+      <select id="filterMonth" onchange="render()">
+        <option value="all">전체</option>
+      </select>
+    </div>
+    <div id="txList"><div class="empty">내역이 없습니다</div></div>
+  </div>
+
+</div>
+
+<script>
+  const CATEGORIES = {
+    income:  ['급여','용돈','부수입','기타'],
+    expense: ['식비','교통','쇼핑','문화','의료','통신','저축','기타'],
+  };
+
+  let currentType = 'expense';
+  let transactions = JSON.parse(localStorage.getItem('gaegyebu') || '[]');
+
+  function setType(type) {
+    currentType = type;
+    document.getElementById('btnIncome').className  = type === 'income'  ? 'active-income'  : '';
+    document.getElementById('btnExpense').className = type === 'expense' ? 'active-expense' : '';
+    refreshCategories();
+  }
+
+  function refreshCategories() {
+    const sel = document.getElementById('inputCategory');
+    sel.innerHTML = '<option value="">카테고리</option>';
+    CATEGORIES[currentType].forEach(c => {
+      sel.innerHTML += `<option value="${c}">${c}</option>`;
+    });
+  }
+
+  function addTransaction() {
+    const date     = document.getElementById('inputDate').value;
+    const category = document.getElementById('inputCategory').value;
+    const amount   = Number(document.getElementById('inputAmount').value);
+    const memo     = document.getElementById('inputMemo').value.trim();
+
+    if (!date)     { alert('날짜를 선택해주세요.'); return; }
+    if (!category) { alert('카테고리를 선택해주세요.'); return; }
+    if (!amount || amount <= 0) { alert('올바른 금액을 입력해주세요.'); return; }
+
+    transactions.unshift({ id: Date.now(), type: currentType, date, category, amount, memo });
+    save();
+    render();
+
+    document.getElementById('inputAmount').value = '';
+    document.getElementById('inputMemo').value   = '';
+  }
+
+  function deleteTransaction(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    save();
+    render();
+  }
+
+  function save() {
+    localStorage.setItem('gaegyebu', JSON.stringify(transactions));
+  }
+
+  function fmt(n) {
+    return '₩' + n.toLocaleString();
+  }
+
+  const ICONS = {
+    income:  { '급여':'💼','용돈':'🎁','부수입':'💡','기타':'💰' },
+    expense: { '식비':'🍚','교통':'🚌','쇼핑':'🛍','문화':'🎬','의료':'💊','통신':'📱','저축':'🏦','기타':'💸' },
+  };
+
+  function render() {
+    const filterVal = document.getElementById('filterMonth').value;
+
+    // 월 목록 갱신
+    const months = [...new Set(transactions.map(t => t.date.slice(0,7)))].sort().reverse();
+    const sel = document.getElementById('filterMonth');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="all">전체</option>';
+    months.forEach(m => {
+      sel.innerHTML += `<option value="${m}" ${cur===m?'selected':''}>${m}</option>`;
+    });
+
+    const filtered = filterVal === 'all'
+      ? transactions
+      : transactions.filter(t => t.date.startsWith(filterVal));
+
+    const totalIncome  = filtered.filter(t=>t.type==='income') .reduce((s,t)=>s+t.amount,0);
+    const totalExpense = filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+
+    document.getElementById('balance').textContent      = fmt(totalIncome - totalExpense);
+    document.getElementById('totalIncome').textContent  = fmt(totalIncome);
+    document.getElementById('totalExpense').textContent = fmt(totalExpense);
+
+    const list = document.getElementById('txList');
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty">내역이 없습니다</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(t => `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-icon ${t.type}">${(ICONS[t.type][t.category]||'💰')}</div>
+          <div class="tx-info">
+            <div class="tx-name">${t.category}${t.memo ? ' · ' + t.memo : ''}</div>
+            <div class="tx-date">${t.date}</div>
+          </div>
+        </div>
+        <div class="tx-right">
+          <span class="tx-amount ${t.type}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</span>
+          <button class="btn-del" onclick="deleteTransaction(${t.id})" title="삭제">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 초기화
+  (function init() {
+    const today = new Date().toISOString().slice(0,10);
+    document.getElementById('inputDate').value = today;
+    setType('expense');
+    render();
+  })();
+</script>
+</body>
+</html>
